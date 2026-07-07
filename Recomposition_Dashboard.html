@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Recomposition Log — 70→65</title>
+<style>
+  :root{
+    --iron:#1B1A18;
+    --iron-2:#242320;
+    --iron-3:#2E2C28;
+    --chalk:#EDE9E1;
+    --chalk-dim:#B9B3A6;
+    --brass:#C9A24B;
+    --brass-dim:#8A7237;
+    --red:#C1443C;
+    --green:#5C8A5A;
+    --line:#3A3833;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--iron);
+    color:var(--chalk);
+    font-family:'Segoe UI', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    border-bottom:2px solid var(--brass);
+    padding-bottom:18px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .hero-eyebrow{
+    font-size:11px;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--brass);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .hero h1{
+    margin:0;
+    font-size:34px;
+    letter-spacing:-0.5px;
+    font-weight:800;
+    line-height:1.05;
+  }
+  .hero-sub{color:var(--chalk-dim);font-size:14px;margin-top:6px;}
+  .plate-goal{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--iron-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 18px;
+  }
+  .plate-goal svg{flex-shrink:0;}
+  .plate-goal .num{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brass);}
+  .plate-goal .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--chalk-dim);}
+
+  /* ---------- TABS ---------- */
+  .tabs{
+    display:flex;
+    gap:4px;
+    overflow-x:auto;
+    border-bottom:1px solid var(--line);
+    margin-bottom:24px;
+    padding-bottom:2px;
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    color:var(--chalk-dim);
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    padding:10px 14px;
+    cursor:pointer;
+    white-space:nowrap;
+    border-bottom:3px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .tab-btn:hover{color:var(--chalk);}
+  .tab-btn.active{color:var(--brass);border-bottom-color:var(--brass);}
+
+  .panel{display:none;animation:fade .25s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  h2.section-title{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.2em;
+    color:var(--brass);
+    font-weight:800;
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h2.section-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  /* ---------- SCHEDULE GRID ---------- */
+  .sched-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:10px;
+    margin-bottom:30px;
+  }
+  .sched-card{
+    background:var(--iron-2);
+    border:1px solid var(--line);
+    border-left:4px solid var(--brass);
+    border-radius:8px;
+    padding:14px;
+  }
+  .sched-card.rest{border-left-color:var(--chalk-dim);opacity:.75;}
+  .sched-day{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--chalk-dim);}
+  .sched-focus{font-size:16px;font-weight:800;margin:4px 0 6px;}
+  .sched-muscles{font-size:12.5px;color:var(--chalk-dim);line-height:1.4;}
+
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;
+    margin-bottom:30px;
+  }
+  .stat{
+    background:var(--iron-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px;
+    text-align:center;
+  }
+  .stat .v{font-size:22px;font-weight:800;color:var(--brass);font-variant-numeric:tabular-nums;}
+  .stat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--chalk-dim);margin-top:4px;}
+
+  /* ---------- EXERCISE TABLE ---------- */
+  table{width:100%;border-collapse:collapse;margin-bottom:28px;}
+  th{
+    text-align:left;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:var(--iron);
+    background:var(--brass);
+    padding:10px 12px;
+  }
+  th:first-child{border-radius:6px 0 0 6px;}
+  th:last-child{border-radius:0 6px 6px 0;}
+  td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+  }
+  tr:hover td{background:var(--iron-3);}
+  td.num{font-variant-numeric:tabular-nums;color:var(--brass-dim);}
+  input.cell-input{
+    width:100%;
+    background:var(--iron-3);
+    border:1px solid var(--line);
+    border-radius:5px;
+    color:var(--chalk);
+    padding:6px 8px;
+    font-size:13px;
+    font-family:inherit;
+  }
+  input.cell-input:focus{outline:none;border-color:var(--brass);}
+
+  /* ---------- NUTRITION ---------- */
+  .nutri-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:26px;}
+  .nutri-card{background:var(--iron-2);border:1px solid var(--line);border-radius:8px;padding:16px;}
+  .nutri-card .v{font-size:24px;font-weight:800;color:var(--brass);}
+  .nutri-card .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--chalk-dim);margin:4px 0 8px;}
+  .nutri-card .n{font-size:12.5px;color:var(--chalk-dim);line-height:1.5;}
+  .food-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .food-chip{
+    background:var(--iron-3);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:6px 14px;
+    font-size:12.5px;
+    color:var(--chalk);
+  }
+
+  /* ---------- PROGRESS ---------- */
+  .progress-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--chalk-dim);}
+  .field input{
+    background:var(--iron-3);
+    border:1px solid var(--line);
+    border-radius:6px;
+    color:var(--chalk);
+    padding:8px 10px;
+    font-size:13.5px;
+    width:130px;
+  }
+  .field input:focus{outline:none;border-color:var(--brass);}
+  button.add-btn{
+    background:var(--brass);
+    color:var(--iron);
+    border:none;
+    border-radius:6px;
+    padding:9px 18px;
+    font-weight:800;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    cursor:pointer;
+  }
+  button.add-btn:hover{background:#ddb75c;}
+
+  .bar-track{
+    height:14px;
+    background:var(--iron-3);
+    border-radius:7px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    margin:8px 0 4px;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--brass-dim), var(--brass));
+    border-radius:7px 0 0 7px;
+    transition:width .4s ease;
+  }
+  .bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--chalk-dim);}
+
+  .empty-note{color:var(--chalk-dim);font-size:12.5px;font-style:italic;padding:14px 0;}
+
+  .disclaimer{
+    margin-top:36px;
+    font-size:11.5px;
+    color:var(--chalk-dim);
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    line-height:1.5;
+  }
+
+  @media(max-width:560px){
+    .hero{flex-direction:column;align-items:flex-start;}
+    .hero h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">Body Recomposition — Cult.fit NEO, Hosa Road</div>
+      <h1>70kg → 65kg Log</h1>
+      <div class="hero-sub">6-day Push / Pull / Legs split · 5 years training experience</div>
+    </div>
+    <div class="plate-goal">
+      <svg width="40" height="40" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#8A7237" stroke-width="3"/>
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#C9A24B" stroke-width="3"
+          stroke-dasharray="113" stroke-dashoffset="0" id="goalRing" stroke-linecap="round"
+          transform="rotate(-90 20 20)"/>
+        <circle cx="20" cy="20" r="6" fill="#1B1A18" stroke="#3A3833"/>
+      </svg>
+      <div>
+        <div class="num" id="remainingKg">5.0<span style="font-size:14px;"> kg</span></div>
+        <div class="lbl">remaining to goal</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="mon">Mon · Push</button>
+    <button class="tab-btn" data-tab="tue">Tue · Pull</button>
+    <button class="tab-btn" data-tab="wed">Wed · Legs</button>
+    <button class="tab-btn" data-tab="thu">Thu · Push</button>
+    <button class="tab-btn" data-tab="fri">Fri · Pull</button>
+    <button class="tab-btn" data-tab="sat">Sat · Legs+Cardio</button>
+    <button class="tab-btn" data-tab="nutrition">Nutrition</button>
+    <button class="tab-btn" data-tab="progress">Progress</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <h2 class="section-title">Current Stats</h2>
+    <div class="stat-row">
+      <div class="stat"><div class="v">70 kg</div><div class="l">Current Weight</div></div>
+      <div class="stat"><div class="v">65 kg</div><div class="l">Target Weight</div></div>
+      <div class="stat"><div class="v">22%</div><div class="l">Body Fat</div></div>
+      <div class="stat"><div class="v">5 yrs</div><div class="l">Training Age</div></div>
+      <div class="stat"><div class="v">10-14 wk</div><div class="l">Est. Timeline</div></div>
+    </div>
+
+    <h2 class="section-title">Weekly Schedule</h2>
+    <div class="sched-grid" id="schedGrid"></div>
+  </div>
+
+  <!-- DAY PANELS (built by JS) -->
+  <div class="panel" id="panel-mon"></div>
+  <div class="panel" id="panel-tue"></div>
+  <div class="panel" id="panel-wed"></div>
+  <div class="panel" id="panel-thu"></div>
+  <div class="panel" id="panel-fri"></div>
+  <div class="panel" id="panel-sat"></div>
+
+  <!-- NUTRITION -->
+  <div class="panel" id="panel-nutrition">
+    <h2 class="section-title">Daily Targets</h2>
+    <div class="nutri-grid">
+      <div class="nutri-card"><div class="l">Maintenance</div><div class="v">2200–2400</div><div class="n">kcal/day, based on training volume</div></div>
+      <div class="nutri-card"><div class="l">Recomp Target</div><div class="v">1900–2100</div><div class="n">kcal/day — ~300 kcal deficit</div></div>
+      <div class="nutri-card"><div class="l">Protein</div><div class="v">140–155g</div><div class="n">~2–2.2g per kg bodyweight — top priority</div></div>
+      <div class="nutri-card"><div class="l">Fat</div><div class="v">55–65g</div><div class="n">~25–28% of calories</div></div>
+      <div class="nutri-card"><div class="l">Carbs</div><div class="v">180–220g</div><div class="n">Fuels training performance</div></div>
+      <div class="nutri-card"><div class="l">Water</div><div class="v">3+ L</div><div class="n">Given training volume</div></div>
+    </div>
+    <h2 class="section-title">High-Protein Foods</h2>
+    <div class="food-list">
+      <div class="food-chip">Eggs</div>
+      <div class="food-chip">Chicken Breast</div>
+      <div class="food-chip">Paneer</div>
+      <div class="food-chip">Dal / Lentils</div>
+      <div class="food-chip">Greek Yogurt</div>
+      <div class="food-chip">Whey Protein</div>
+      <div class="food-chip">Fish</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="panel" id="panel-progress">
+    <h2 class="section-title">Log Today's Weight</h2>
+    <div class="progress-form">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="logDate">
+      </div>
+      <div class="field">
+        <label>Weight (kg)</label>
+        <input type="number" step="0.1" id="logWeight" placeholder="e.g. 69.4">
+      </div>
+      <div class="field">
+        <label>Body Fat % (est.)</label>
+        <input type="number" step="0.1" id="logBF" placeholder="optional">
+      </div>
+      <button class="add-btn" onclick="addEntry()">Add Entry</button>
+    </div>
+
+    <h2 class="section-title">Toward Goal</h2>
+    <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%;"></div></div>
+    <div class="bar-labels"><span>70 kg</span><span>65 kg</span></div>
+
+    <h2 class="section-title" style="margin-top:24px;">History</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Weight (kg)</th><th>Body Fat %</th><th>Change vs Start</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+    <div id="emptyLog" class="empty-note">No entries yet — add your first weigh-in above.</div>
+  </div>
+
+  <div class="disclaimer">
+    Data entered here lives only in this browser tab and will reset if you reload the page — there's no server storage behind this view. For anything you want to keep long-term, log it in the spreadsheet tracker as well.
+  </div>
+</div>
+
+<script>
+const START_WEIGHT = 70;
+const TARGET_WEIGHT = 65;
+
+const schedule = [
+  {day:"Monday", focus:"Push", muscles:"Chest, Shoulders, Triceps", rest:false},
+  {day:"Tuesday", focus:"Pull", muscles:"Back, Biceps", rest:false},
+  {day:"Wednesday", focus:"Legs + Core", muscles:"Quads, Hamstrings, Glutes, Calves, Abs", rest:false},
+  {day:"Thursday", focus:"Push (Variation)", muscles:"Chest, Shoulders, Triceps", rest:false},
+  {day:"Friday", focus:"Pull (Variation)", muscles:"Back, Biceps", rest:false},
+  {day:"Saturday", focus:"Legs (Variation) + Cardio", muscles:"Quads, Hamstrings, Glutes, Calves", rest:false},
+  {day:"Sunday", focus:"Rest", muscles:"Full recovery / light mobility", rest:true},
+];
+
+const schedGrid = document.getElementById('schedGrid');
+schedule.forEach(s=>{
+  const el = document.createElement('div');
+  el.className = 'sched-card' + (s.rest ? ' rest' : '');
+  el.innerHTML = `<div class="sched-day">${s.day}</div><div class="sched-focus">${s.focus}</div><div class="sched-muscles">${s.muscles}</div>`;
+  schedGrid.appendChild(el);
+});
+
+const days = {
+  mon: {title:"Monday — Push (Chest, Shoulders, Triceps)", exercises:[
+    ["Barbell/Smith Bench Press","4","6-8","90-120s"],
+    ["Overhead Press (barbell/DB)","3","8-10","90s"],
+    ["Incline Dumbbell Press","3","10-12","75s"],
+    ["Lateral Raises","3","12-15","60s"],
+    ["Cable Chest Fly","3","12-15","60s"],
+    ["Tricep Rope Pushdown","3","12-15","60s"],
+    ["Overhead Tricep Extension","2","12-15","60s"],
+  ]},
+  tue: {title:"Tuesday — Pull (Back, Biceps)", exercises:[
+    ["Deadlift or Barbell Row","4","6-8","120s"],
+    ["Lat Pulldown or Pull-ups","3","8-10","90s"],
+    ["Seated Cable Row","3","10-12","75s"],
+    ["Single-arm Dumbbell Row","3","10-12","75s"],
+    ["Face Pulls","3","15","60s"],
+    ["Barbell/EZ-bar Curl","3","10-12","60s"],
+    ["Hammer Curl","2","12-15","60s"],
+  ]},
+  wed: {title:"Wednesday — Legs + Core", exercises:[
+    ["Barbell Squat","4","6-8","120s"],
+    ["Romanian Deadlift","3","8-10","90s"],
+    ["Leg Press","3","10-12","90s"],
+    ["Leg Curl (machine)","3","12-15","60s"],
+    ["Standing Calf Raise","4","15-20","45s"],
+    ["Hanging Leg Raise","3","12-15","45s"],
+    ["Plank","3","45-60 sec","45s"],
+  ]},
+  thu: {title:"Thursday — Push (Variation)", exercises:[
+    ["Incline Barbell/DB Press","4","8-10","90s"],
+    ["Dips (or machine chest press)","3","8-12","90s"],
+    ["Arnold Press","3","10-12","75s"],
+    ["Cable Lateral Raise","3","12-15","60s"],
+    ["Pec Deck / Cable Crossover","3","12-15","60s"],
+    ["Close-grip Bench / Skull Crusher","3","10-12","60s"],
+    ["Diamond Push-ups (finisher)","2","max","45s"],
+  ]},
+  fri: {title:"Friday — Pull (Variation)", exercises:[
+    ["Rack Pull or Trap Bar Deadlift","4","6-8","120s"],
+    ["Chest-supported Row","3","10-12","90s"],
+    ["Wide-grip Pull-ups/Pulldown","3","8-10","90s"],
+    ["Cable Row (wide grip)","3","12-15","75s"],
+    ["Rear Delt Fly","3","15","60s"],
+    ["Incline Dumbbell Curl","3","10-12","60s"],
+    ["Cable Curl","2","12-15","60s"],
+  ]},
+  sat: {title:"Saturday — Legs (Variation) + Cardio", exercises:[
+    ["Front Squat or Goblet Squat","4","8-10","90s"],
+    ["Walking Lunges","3","12/leg","75s"],
+    ["Hip Thrust","3","10-12","75s"],
+    ["Seated Leg Curl","3","12-15","60s"],
+    ["Seated Calf Raise","3","15-20","45s"],
+    ["Steady-state Cardio","1","20-25 min","-"],
+  ]},
+};
+
+Object.keys(days).forEach(key=>{
+  const d = days[key];
+  const panel = document.getElementById('panel-'+key);
+  let rows = d.exercises.map((ex,i)=>`
+    <tr>
+      <td class="num">${i+1}</td>
+      <td>${ex[0]}</td>
+      <td class="num">${ex[1]}</td>
+      <td class="num">${ex[2]}</td>
+      <td class="num">${ex[3]}</td>
+      <td><input class="cell-input" placeholder="kg" data-key="${key}-w-${i}"></td>
+      <td><input class="cell-input" placeholder="note" data-key="${key}-n-${i}"></td>
+    </tr>`).join('');
+  panel.innerHTML = `
+    <h2 class="section-title">${d.title}</h2>
+    <table>
+      <thead><tr><th>#</th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th><th>Weight Used</th><th>Notes</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+});
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Progress tracking (in-memory only)
+let entries = [];
+
+function updateHero(latestWeight){
+  const w = latestWeight !== undefined ? latestWeight : START_WEIGHT;
+  const remaining = Math.max(0, w - TARGET_WEIGHT);
+  document.getElementById('remainingKg').innerHTML = remaining.toFixed(1) + '<span style="font-size:14px;"> kg</span>';
+  const totalRange = START_WEIGHT - TARGET_WEIGHT;
+  const doneFrac = totalRange > 0 ? Math.min(1, Math.max(0,(START_WEIGHT - w) / totalRange)) : 0;
+  const circumference = 113;
+  document.getElementById('goalRing').setAttribute('stroke-dashoffset', (circumference * (1 - doneFrac)).toFixed(1));
+}
+
+function renderLog(){
+  const tbody = document.getElementById('logBody');
+  const emptyNote = document.getElementById('emptyLog');
+  if(entries.length === 0){
+    tbody.innerHTML = '';
+    emptyNote.style.display = 'block';
+    document.getElementById('progressBar').style.width = '0%';
+    updateHero();
+    return;
+  }
+  emptyNote.style.display = 'none';
+  const sorted = [...entries].sort((a,b)=> a.date.localeCompare(b.date));
+  tbody.innerHTML = sorted.map(e=>{
+    const change = (e.weight - START_WEIGHT).toFixed(1);
+    const sign = change > 0 ? '+' : '';
+    return `<tr><td>${e.date}</td><td class="num">${e.weight.toFixed(1)}</td><td class="num">${e.bf ? e.bf.toFixed(1)+'%' : '-'}</td><td class="num">${sign}${change} kg</td></tr>`;
+  }).join('');
+
+  const latest = sorted[sorted.length - 1];
+  const totalRange = START_WEIGHT - TARGET_WEIGHT;
+  const progressed = Math.min(1, Math.max(0, (START_WEIGHT - latest.weight) / totalRange));
+  document.getElementById('progressBar').style.width = (progressed * 100).toFixed(1) + '%';
+  updateHero(latest.weight);
+}
+
+function addEntry(){
+  const dateEl = document.getElementById('logDate');
+  const weightEl = document.getElementById('logWeight');
+  const bfEl = document.getElementById('logBF');
+  const date = dateEl.value || new Date().toISOString().slice(0,10);
+  const weight = parseFloat(weightEl.value);
+  const bf = parseFloat(bfEl.value);
+  if(isNaN(weight)){
+    weightEl.style.borderColor = '#C1443C';
+    weightEl.focus();
+    return;
+  }
+  entries.push({date, weight, bf: isNaN(bf) ? null : bf});
+  weightEl.value = '';
+  bfEl.value = '';
+  weightEl.style.borderColor = '';
+  renderLog();
+}
+
+renderLog();
+</script>
+</body>
+</html>
